@@ -38,7 +38,7 @@ class ExportParam:
         self.output_dir = ''
         self.format = 'PNG'
         self.name_rule = 'suffix'
-        self.prefix = ''
+        self.prefix = '' # 已弃用
         self.suffix = '_wm'
         self.quality = 90
 
@@ -372,10 +372,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.name_rule_combo.addItems(['suffix', 'prefix', 'origin'])
         layout.addRow('命名规则', self.name_rule_combo)
         # 前缀/后缀
-        self.prefix_edit = QtWidgets.QLineEdit()
         self.suffix_edit = QtWidgets.QLineEdit('_wm')
-        layout.addRow('前缀', self.prefix_edit)
-        layout.addRow('后缀', self.suffix_edit)
+        layout.addRow('前后缀', self.suffix_edit)
         # JPEG质量
         self.quality_spin = QtWidgets.QSpinBox()
         self.quality_spin.setRange(10, 100)
@@ -460,9 +458,11 @@ class MainWindow(QtWidgets.QMainWindow):
     def on_export(self):
         # 收集导出参数
         self.export_param.output_dir = self.output_dir_edit.text()
+        if not self.export_param.output_dir.strip():
+            QtWidgets.QMessageBox.warning(self, '提示', '输出目录为空')
+            return
         self.export_param.format = self.format_combo.currentText()
         self.export_param.name_rule = self.name_rule_combo.currentText()
-        self.export_param.prefix = self.prefix_edit.text()
         self.export_param.suffix = self.suffix_edit.text()
         self.export_param.quality = self.quality_spin.value()
         # 调用批量导出
